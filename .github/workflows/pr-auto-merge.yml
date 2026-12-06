@@ -16,14 +16,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-
       - name: Check for blocking reviews and merge
         shell: bash
         env:
           REPO_FULL_NAME: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          REVIEW_SHA: ${{ github.event.review.commit_id }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
@@ -46,7 +44,9 @@ jobs:
             exit 0
           fi
 
-          echo "All checks passed — merging ${REPO_FULL_NAME}#${PR_NUMBER}"
-          gh pr merge "$PR_NUMBER" --repo "$REPO_FULL_NAME" --squash --delete-branch
+          # Pin the merge to the commit Daedalus approved; if the head moved
+          # since the review, gh refuses and the unreviewed commit stays unmerged.
+          echo "No blocking review — merging ${REPO_FULL_NAME}#${PR_NUMBER} at ${REVIEW_SHA:0:12}"
+          gh pr merge "$PR_NUMBER" --repo "$REPO_FULL_NAME" --squash --delete-branch --match-head-commit "$REVIEW_SHA"
 
           echo "✅ Auto-merged ${REPO_FULL_NAME}#${PR_NUMBER}"
