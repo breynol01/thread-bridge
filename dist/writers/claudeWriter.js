@@ -7,6 +7,11 @@ import { nowIso } from "../utils/timestamp.js";
 import { mapToolNameCodexToClaude, remapArgsCodexToClaude, } from "../mappings/toolNameMap.js";
 /** Known Claude model IDs that are valid for the model field. */
 const CLAUDE_MODELS = new Set([
+    "claude-opus-5-6",
+    "claude-sonnet-5-6",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5",
     "claude-opus-4-6",
     "claude-sonnet-4-5-20250929",
     "claude-haiku-4-5-20251001",
@@ -16,7 +21,7 @@ const CLAUDE_MODELS = new Set([
     "claude-3-sonnet-20240229",
     "claude-3-haiku-20240307",
 ]);
-const DEFAULT_MODEL = "claude-sonnet-4-5-20250929";
+const DEFAULT_MODEL = "claude-sonnet-5-6";
 /**
  * Resolve the model to use in the output.
  * If the source model is already a valid Claude model, keep it.
